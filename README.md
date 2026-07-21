@@ -1,4 +1,4 @@
-# multi-objective-academic-timetable-and-resource-optimization-system
+# Multi-objective-academic-timetable-and-resource-optimization-system
 The Multi-Objective Academic Timetable and Resource Optimization System is an intelligent web-based application that automates the process of generating academic timetables while optimizing the allocation of institutional resources. The system is built using Python (Flask), SWI-Prolog, HTML, CSS, JavaScript, and SQLite.
 
 It generates conflict-free timetables by considering constraints such as faculty availability, classroom capacity, laboratory allocation, course requirements, and predefined time slots. Using Prolog's rule-based reasoning, backtracking, and constraint satisfaction, the system ensures efficient scheduling, balanced faculty workload, and optimal resource utilization. The application also supports dynamic timetable generation, conflict detection, and section-wise scheduling, making it suitable for educational institutions.
