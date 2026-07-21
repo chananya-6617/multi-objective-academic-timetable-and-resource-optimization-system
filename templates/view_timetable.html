@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-calendar-alt"></i> Timetable - Semester {{ semester }}</h4>
+        <div class="float-end">
+            <select id="semesterSelect" class="form-select" style="width: 120px; display: inline-block;">
+                <option value="1" {% if semester == 1 %}selected{% endif %}>Semester 1</option>
+                <option value="2" {% if semester == 2 %}selected{% endif %}>Semester 2</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if section_timetables %}
+            {% for section_name, grid in section_timetables.items() %}
+                <div class="section-timetable mb-5">
+                    <h3 class="mt-4 mb-3" style="background: #667eea; color: white; padding: 10px; border-radius: 5px;">
+                        <i class="fas fa-users"></i> Section: {{ section_name }}
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 100px;">Time</th>
+                                    {% for day in days %}
+                                    <th>{{ day }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for time_slot in time_slots %}
+                                <tr>
+                                    <td class="bg-light"><strong>{{ time_slot }}</strong></td>
+                                    {% for day in days %}
+                                    <td style="vertical-align: top; min-width: 150px; height: 100px;">
+                                        {% set cell = grid[day][time_slot] %}
+                                        {% if cell %}
+                                            {% if cell.type == 'break' %}
+                                                <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 8px; border-radius: 4px; text-align: center;">
+                                                    <i class="fas fa-utensils"></i><br>
+                                                    <strong>{{ cell.name }}</strong>
+                                                </div>
+                                            {% elif cell.type == 'course' %}
+                                                <div style="background: #e3f2fd; border-left: 4px solid #007bff; padding: 8px; border-radius: 4px;">
+                                                    <strong>{{ cell.course_code }}</strong><br>
+                                                    <small>{{ cell.course_name }}</small><br>
+                                                    <small>👨‍🏫 {{ cell.teacher }}</small><br>
+                                                    <small>🏠 {{ cell.room }}</small>
+                                                </div>
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning">
+                No sections found for Semester {{ semester }}. <a href="{{ url_for('generate_timetable') }}">Generate now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById('semesterSelect').addEventListener('change', function() {
+    window.location.href = '/view/timetable/' + this.value;
+});
+</script>
+{% endblock %}

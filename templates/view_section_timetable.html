@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-calendar-alt"></i> Timetable - {{ section.name }} (Semester {{ semester }})</h4>
+        <div class="float-end">
+            <form method="GET" action="{{ url_for('view_section_timetable', section_id=section.id, semester=semester) }}" id="switchForm">
+                <select name="semester" class="form-select" style="width: 120px; display: inline-block;" onchange="this.form.submit()">
+                    <option value="1" {% if semester == 1 %}selected{% endif %}>Semester 1</option>
+                    <option value="2" {% if semester == 2 %}selected{% endif %}>Semester 2</option>
+                    <option value="3" {% if semester == 3 %}selected{% endif %}>Semester 3</option>
+                    <option value="4" {% if semester == 4 %}selected{% endif %}>Semester 4</option>
+                    <option value="5" {% if semester == 5 %}selected{% endif %}>Semester 5</option>
+                    <option value="6" {% if semester == 6 %}selected{% endif %}>Semester 6</option>
+                    <option value="7" {% if semester == 7 %}selected{% endif %}>Semester 7</option>
+                    <option value="8" {% if semester == 8 %}selected{% endif %}>Semester 8</option>
+                </select>
+                <select name="section_id" class="form-select ms-2" style="width: 150px; display: inline-block;" onchange="this.form.submit()">
+                    <option value="">-- Switch Section --</option>
+                    {% for s in all_sections %}
+                    <option value="{{ s.id }}" {% if s.id == section.id %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+    </div>
+    <div class="card-body">
+        <h3><i class="fas fa-users"></i> Section: {{ section.name }}</h3>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        {% for day in days %}
+                        <th>{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for time_slot in time_slots %}
+                    <tr>
+                        <td><strong>{{ time_slot }}</strong></td>
+                        {% for day in days %}
+                        <td>
+                            {% set cell = grid[day][time_slot] %}
+                            {% if cell %}
+                                {% if cell.is_break %}
+                                    <div class="break-cell">
+                                        {{ cell.break_name }}
+                                    </div>
+                                {% elif cell.entry %}
+                                    <div class="class-cell">
+                                        <strong>{{ cell.entry.course_code }}</strong><br>
+                                        {{ cell.entry.course_name }}<br>
+                                        👨‍🏫 {{ cell.entry.teacher_name }}<br>
+                                        🏠 {{ cell.entry.room_number }}
+                                    </div>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-responsive {
+        overflow-x: auto;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #ddd;
+        vertical-align: top;
+    }
+    th {
+        background-color: #667eea;
+        color: white;
+    }
+    .break-cell {
+        background: #fff3cd;
+        padding: 8px;
+        border-radius: 4px;
+        color: #856404;
+    }
+    .class-cell {
+        background: #e3f2fd;
+        padding: 8px;
+        border-radius: 4px;
+        text-align: left;
+    }
+    .class-cell strong {
+        color: #007bff;
+    }
+</style>
+{% endblock %}

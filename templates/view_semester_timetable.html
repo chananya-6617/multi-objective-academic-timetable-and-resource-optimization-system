@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-calendar-alt"></i> Select Section - Semester {{ semester }}</h4>
+        <div class="float-end">
+            <select id="semesterSelect" class="form-select" style="width: 120px; display: inline-block;">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body">
+        <h3>Select a Section to View Timetable</h3>
+        <div class="row mt-4">
+            {% for section in sections %}
+            <div class="col-md-4 mb-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">{{ section.name }}</h5>
+                        <p class="card-text">Department: {{ section.department.code }}</p>
+                        <p class="card-text">Semester: {{ section.semester }}</p>
+                        <a href="{{ url_for('view_section_timetable', section_id=section.id, semester=semester) }}" 
+                           class="btn btn-primary">View Timetable</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('semesterSelect').addEventListener('change', function() {
+    window.location.href = '/view/semester/' + this.value;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-magic"></i> Generate Timetable</h4>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Note:</strong> Generate timetable for a specific semester.
+        </div>
+        
+        <form method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label for="semester">Select Semester:</label>
+                        <select name="semester" id="semester" class="form-control" required>
+                            <option value="">-- Select Semester --</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-cogs"></i> Generate Timetable
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <hr class="my-4">
+        
+        <div class="text-center">
+            <a href="{{ url_for('view_timetable', semester=1) }}" class="btn btn-success btn-lg">
+                <i class="fas fa-eye"></i> View Generated Timetable
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

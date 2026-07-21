@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-users"></i> Manage Sections</h4>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <strong>Departments available:</strong> {{ departments|length }}
+        </div>
+        
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addSectionModal">
+            <i class="fas fa-plus"></i> Add Section
+        </button>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Section Name</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Semester</th>
+                        <th>Student Count</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for section in sections %}
+                    <tr>
+                        <td>{{ section.id }}</td>
+                        <td><strong>{{ section.name }}</strong></td>
+                        <td>
+                            {% if section.department %}
+                                <span class="badge bg-success">{{ section.department.code }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">Not Assigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ section.year }}</td>
+                        <td>{{ section.semester }}</td>
+                        <td>{{ section.student_count }}</td>
+                        <td>
+                            <a href="{{ url_for('delete_entity', entity='section', id=section.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this section?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Section Modal -->
+<div class="modal fade" id="addSectionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Add Section</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Section Name</label>
+                        <input type="text" name="name" class="form-control" required placeholder="e.g., CSE-A">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select name="department_id" class="form-control" required>
+                            <option value="">-- Select Department --</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Year</label>
+                        <select name="year" class="form-control">
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Semester</label>
+                        <select name="semester" class="form-control">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Student Count</label>
+                        <input type="number" name="student_count" class="form-control" value="30">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add Section</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

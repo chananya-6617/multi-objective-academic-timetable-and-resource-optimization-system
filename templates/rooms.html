@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-door-open"></i> Manage Rooms</h4>
+    </div>
+    <div class="card-body">
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+            <i class="fas fa-plus"></i> Add New Room
+        </button>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Room Number</th>
+                        <th>Name</th>
+                        <th>Capacity</th>
+                        <th>Type</th>
+                        <th>Facilities</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for room in rooms %}
+                    <tr>
+                        <td>{{ room.id }}</td>
+                        <td><strong>{{ room.room_number }}</strong></td>
+                        <td>{{ room.name or '-' }}</td>
+                        <td>{{ room.capacity }}</td>
+                        <td>
+                            {% if room.room_type %}
+                                <span class="badge bg-info">{{ room.room_type }}</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if room.facilities %}
+                                {{ room.facilities }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('delete_entity', entity='room', id=room.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this room?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">No rooms added yet. Click "Add New Room" to add.｝
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal fade" id="addRoomModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Add New Room</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Room Number *</label>
+                        <input type="text" name="room_number" class="form-control" required placeholder="e.g., R101">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Room Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Lecture Hall 1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Capacity *</label>
+                        <input type="number" name="capacity" class="form-control" required placeholder="e.g., 50">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Room Type</label>
+                        <select name="room_type" class="form-control">
+                            <option value="Classroom">Classroom</option>
+                            <option value="Laboratory">Laboratory</option>
+                            <option value="Auditorium">Auditorium</option>
+                            <option value="Conference Room">Conference Room</option>
+                            <option value="Computer Lab">Computer Lab</option>
+                            <option value="Seminar Hall">Seminar Hall</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Facilities</label>
+                        <textarea name="facilities" class="form-control" rows="3" placeholder="e.g., Projector, Whiteboard, AC, Computers"></textarea>
+                        <small class="text-muted">Separate facilities with commas</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Room</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

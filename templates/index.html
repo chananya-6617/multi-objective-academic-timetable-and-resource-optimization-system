@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 text-center mb-5">
+        <h1 class="display-4 text-white">Academic Timetable System</h1>
+        <p class="lead text-white-50">Create and manage your institution's timetable</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-chalkboard-user fa-3x text-primary mb-3"></i>
+                <h5>Teachers</h5>
+                <p>Manage teacher details and availability</p>
+                <a href="{{ url_for('manage_teachers') }}" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-door-open fa-3x text-success mb-3"></i>
+                <h5>Rooms</h5>
+                <p>Add classrooms with capacity and facilities</p>
+                <a href="{{ url_for('manage_rooms') }}" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-info mb-3"></i>
+                <h5>Sections</h5>
+                <p>Create student sections</p>
+                <a href="{{ url_for('manage_sections') }}" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-book fa-3x text-warning mb-3"></i>
+                <h5>Courses</h5>
+                <p>Add courses with codes and credits</p>
+                <a href="{{ url_for('manage_courses') }}" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-magic fa-3x text-danger mb-3"></i>
+                <h5>Generate</h5>
+                <p>Auto-generate optimized timetable</p>
+                <a href="{{ url_for('generate_timetable') }}" class="btn btn-primary">Generate</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-eye fa-3x text-secondary mb-3"></i>
+                <h5>View</h5>
+                <p>See complete timetable in table format</p>
+                <a href="{{ url_for('view_semester_timetable', semester=1) }}" class="btn btn-primary">View</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

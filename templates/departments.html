@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-building"></i> Manage Departments</h4>
+    </div>
+    <div class="card-body">
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+            <i class="fas fa-plus"></i> Add Department
+        </button>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Building</th>
+                        <th>HOD</th>
+                        <th>Established</th>
+                        <th>Actions</th>
+                    </thead>
+                <tbody>
+                    {% for dept in departments %}
+                    <tr>
+                        <td>{{ dept.id }}</td>
+                        <td><strong>{{ dept.code }}</strong></td>
+                        <td>{{ dept.name }}</td>
+                        <td>{{ dept.building }}</td>
+                        <td>{{ dept.head_of_department }}</td>
+                        <td>{{ dept.established_year }}</td>
+                        <td>
+                            <a href="{{ url_for('delete_entity', entity='department', id=dept.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this department?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Add Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <input type="text" name="code" class="form-control mb-2" placeholder="Department Code (e.g., AIML, CSE, ECE)" required>
+                            <input type="text" name="name" class="form-control mb-2" placeholder="Department Name" required>
+                            <input type="text" name="building" class="form-control mb-2" placeholder="Building">
+                            <input type="text" name="hod" class="form-control mb-2" placeholder="Head of Department">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="phone" class="form-control mb-2" placeholder="Phone Number">
+                            <input type="email" name="email" class="form-control mb-2" placeholder="Email">
+                            <input type="number" name="year" class="form-control mb-2" placeholder="Established Year" value="2000">
+                            <textarea name="description" class="form-control" rows="3" placeholder="Department Description"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

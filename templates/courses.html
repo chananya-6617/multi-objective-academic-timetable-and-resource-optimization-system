@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4><i class="fas fa-book"></i> Manage Courses</h4>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <strong>System Status:</strong> Departments: {{ departments|length }} | Teachers: {{ teachers|length }} | Sections: {{ sections|length }}
+        </div>
+        
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+            <i class="fas fa-plus"></i> Add Course
+        </button>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Credits</th>
+                        <th>Duration</th>
+                        <th>Teacher</th>
+                        <th>Section</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ course.id }}</td>
+                        <td><strong>{{ course.code }}</strong></td>
+                        <td>{{ course.name }}</td>
+                        <td>{{ course.credits }}</td>
+                        <td>{{ course.duration_hours }}h</td>
+                        <td>{{ course.teacher.name if course.teacher else '-' }}</td>
+                        <td>{{ course.section.name if course.section else '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('delete_entity', entity='course', id=course.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this course?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Course Modal with Grid-Based Slot Selection -->
+<div class="modal fade" id="addCourseModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-plus-circle"></i> Add Course with Multiple Slots</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="courseForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Course Code *</label>
+                                <input type="text" name="code" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Course Name *</label>
+                                <input type="text" name="name" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Credits *</label>
+                                <input type="number" name="credits" class="form-control" value="3" min="1" max="6" required>
+                                <small class="text-muted">Number of hours per week (each credit = 1 hour)</small>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Department *</label>
+                                <select name="department_id" id="dept_select" class="form-control" required>
+                                    <option value="">-- Select Department --</option>
+                                    {% for dept in departments %}
+                                    <option value="{{ dept.id }}">{{ dept.code }} - {{ dept.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Duration (hours per class)</label>
+                                <input type="number" name="duration" class="form-control" value="1" id="duration_hours">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Teacher *</label>
+                                <select name="teacher_id" id="teacher_select" class="form-control" required>
+                                    <option value="">-- Select Teacher --</option>
+                                    {% for teacher in teachers %}
+                                    <option value="{{ teacher.id }}">{{ teacher.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Section *</label>
+                                <select name="section_id" id="section_select" class="form-control" required>
+                                    <option value="">-- Select Section --</option>
+                                    {% for section in sections %}
+                                    <option value="{{ section.id }}">{{ section.name }} (Sem {{ section.semester }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Room</label>
+                                <select name="room_id" class="form-control">
+                                    <option value="">-- Auto Assign --</option>
+                                    {% for room in rooms %}
+                                    <option value="{{ room.id }}">{{ room.room_number }} (Cap: {{ room.capacity }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <strong><i class="fas fa-clock"></i> Select Time Slots (Click to select)</strong>
+                                    <small class="d-block">Select multiple slots for this course</small>
+                                </div>
+                                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                                    <div id="slots_grid">
+                                        <div class="text-center text-muted">Select Teacher and Section first</div>
+                                    </div>
+                                    <div id="selected_slots_display" class="selected-slots mt-3" style="display:none;">
+                                        <strong>Selected Slots ({{ course_credits }} needed):</strong>
+                                        <div id="selected_slots_list"></div>
+                                    </div>
+                                    <input type="hidden" name="selected_slots" id="selected_slots_input" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+const teacherSelect = document.getElementById('teacher_select');
+const sectionSelect = document.getElementById('section_select');
+const slotsGrid = document.getElementById('slots_grid');
+const selectedSlotsDisplay = document.getElementById('selected_slots_display');
+const selectedSlotsList = document.getElementById('selected_slots_list');
+const selectedSlotsInput = document.getElementById('selected_slots_input');
+const creditsInput = document.querySelector('input[name="credits"]');
+let selectedSlots = [];
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const TIME_SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
+
+// Reset selection when modal is opened
+document.getElementById('addCourseModal').addEventListener('show.bs.modal', function() {
+    document.querySelector('#courseForm input[name="code"]').value = '';
+    document.querySelector('#courseForm input[name="name"]').value = '';
+    creditsInput.value = '3';
+    selectedSlots = [];
+    updateSelectedSlotsDisplay();
+    teacherSelect.value = '';
+    sectionSelect.value = '';
+    slotsGrid.innerHTML = '<div class="text-center text-muted">Select Teacher and Section first</div>';
+});
+
+async function loadSlotStatus() {
+    const teacherId = teacherSelect.value;
+    const sectionId = sectionSelect.value;
+    
+    if (!teacherId || !sectionId) {
+        slotsGrid.innerHTML = '<div class="alert alert-info">Select Teacher and Section to see available slots</div>';
+        return;
+    }
+    
+    slotsGrid.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div> Loading slots...</div>';
+    
+    try {
+        const response = await fetch(`/get_slots_status?teacher_id=${teacherId}&section_id=${sectionId}&semester=1`);
+        const data = await response.json();
+        
+        if (!data.success || data.error) {
+            slotsGrid.innerHTML = `<div class="alert alert-danger">${data.error || 'Failed to load slots'}</div>`;
+            return;
+        }
+        
+        const slots = data.slots || [];
+        
+        let html = '<table class="table table-bordered table-sm">';
+        html += '<thead><tr><th>Day/Time</th>';
+        for (let time of TIME_SLOTS) {
+            html += `<th>${time}</th>`;
+        }
+        html += '</tr></thead><tbody>';
+        
+        for (let day of DAYS) {
+            html += `<tr><td class="bg-light"><strong>${day}</strong></td>`;
+            for (let time of TIME_SLOTS) {
+                const slot = slots.find(s => s.day === day && s.time === time);
+                let statusClass = '', statusText = '', disabled = false, isSelected = false;
+                
+                if (slot) {
+                    if (slot.status === 'available') {
+                        statusClass = 'btn-success';
+                        statusText = '✅ Available';
+                        disabled = false;
+                    } else if (slot.status === 'teacher_busy') {
+                        statusClass = 'btn-warning';
+                        statusText = '⚠️ Teacher Busy';
+                        disabled = true;
+                    } else if (slot.status === 'occupied') {
+                        statusClass = 'btn-danger';
+                        statusText = '❌ Occupied';
+                        disabled = true;
+                    } else {
+                        statusClass = 'btn-secondary';
+                        statusText = 'Not Available';
+                        disabled = true;
+                    }
+                }
+                
+                isSelected = selectedSlots.some(s => s.day === day && s.time === time);
+                if (isSelected) {
+                    statusClass = 'btn-primary';
+                    statusText = '✓ Selected';
+                }
+                
+                html += `<td><button type="button" class="btn btn-sm ${statusClass} slot-btn" 
+                            data-day="${day}" data-time="${time}" 
+                            ${disabled ? 'disabled' : ''}
+                            style="width:100%; margin:2px;">
+                            ${statusText}
+                        </button></td>`;
+            }
+            html += '</tr>';
+        }
+        html += '</tbody></table>';
+        slotsGrid.innerHTML = html;
+        
+        document.querySelectorAll('.slot-btn:not([disabled])').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const day = btn.dataset.day;
+                const time = btn.dataset.time;
+                const index = selectedSlots.findIndex(s => s.day === day && s.time === time);
+                
+                if (index === -1) {
+                    selectedSlots.push({ day, time });
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-primary');
+                    btn.innerHTML = '✓ Selected';
+                } else {
+                    selectedSlots.splice(index, 1);
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-success');
+                    btn.innerHTML = '✅ Available';
+                }
+                
+                updateSelectedSlotsDisplay();
+            });
+        });
+        
+    } catch (error) {
+        console.error('Error:', error);
+        slotsGrid.innerHTML = '<div class="alert alert-danger">Error loading slots. Please try again.</div>';
+    }
+}
+
+function updateSelectedSlotsDisplay() {
+    if (selectedSlots.length > 0) {
+        selectedSlotsDisplay.style.display = 'block';
+        selectedSlotsList.innerHTML = selectedSlots.map(s => `<span class="badge bg-primary m-1">${s.day} ${s.time}</span>`).join('');
+        selectedSlotsInput.value = JSON.stringify(selectedSlots);
+    } else {
+        selectedSlotsDisplay.style.display = 'none';
+        selectedSlotsInput.value = '';
+    }
+}
+
+teacherSelect.addEventListener('change', loadSlotStatus);
+sectionSelect.addEventListener('change', loadSlotStatus);
+
+document.getElementById('courseForm').addEventListener('submit', function(e) {
+    if (selectedSlots.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one time slot!');
+        return false;
+    }
+});
+</script>
+
+<style>
+    .btn-success { background-color: #28a745 !important; color: white; }
+    .btn-danger { background-color: #dc3545 !important; color: white; }
+    .btn-warning { background-color: #ffc107 !important; color: black; }
+    .btn-primary { background-color: #007bff !important; color: white; }
+    .btn-secondary { background-color: #6c757d !important; color: white; }
+    .selected-slots { margin-top: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px; }
+    .slot-btn { cursor: pointer; transition: all 0.2s; }
+    .slot-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+</style>
+{% endblock %}
