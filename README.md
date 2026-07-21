@@ -15,6 +15,7 @@ Frontend: HTML, CSS, JavaScript
 Backend: Python (Flask)
 Logic Programming: SWI-Prolog
 Database: SQLite
+
 <img width="1919" height="1199" alt="Screenshot 2026-04-15 231419" src="https://github.com/user-attachments/assets/f45a0a43-2a2c-4c08-98fd-f5b660ebccb9" />
 <img width="1919" height="1199" alt="Screenshot 2026-04-15 231400" src="https://github.com/user-attachments/assets/457650bc-bdf1-4d89-95c7-e086e2b10d76" />
 <img width="1919" height="1199" alt="Screenshot 2026-04-15 231336" src="https://github.com/user-attachments/assets/cca82ef1-699d-4087-9b0b-1f691a010972" />
